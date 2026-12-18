@@ -222,7 +222,7 @@ export default function Admin() {
   const totalSales = orders.reduce((s, o) => s + Number(o.total || 0), 0)
   const lowStock = products.filter(p => p.stock < 5).length
   const visibleCats = categories.filter(c => c.is_visible).length
-  const homeCats = categories.filter(c => c.show_on_home).slice(0, Number(homeLimit) || 6).length
+  // const homeCats = categories.filter(c => c.show_on_home).slice(0, Number(homeLimit) || 6).length
   const filteredCats = categories.filter(c => c.name.includes(catSearch)).sort((a, b) => a.sort_order - b.sort_order)
   const filteredOrders = orders.filter(o => orderFilter === "all" ? true : o.status === orderFilter)
   const pendingCount = orders.filter(o => o.status === "pending").length
