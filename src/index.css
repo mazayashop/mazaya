@@ -1,0 +1,128 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #fffafc; color: #222; }
+a { text-decoration: none; }
+button { font-family: inherit; }
+.hero {
+  background: linear-gradient(135deg, #ff4d8d 0%, #ff8fb8 50%, #ffd1e3 100%);
+  color: white; padding: 50px 20px; text-align: center; border-radius: 0 0 30px 30px;
+}
+.hero h1 { font-size: 42px; margin-bottom: 10px; }
+.hero p { font-size: 18px; opacity: 0.95; }
+.badge { display: inline-block; background: white; color: #ff4d8d; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-bottom: 12px; }
+.product-card { transition: 0.2s; }
+.product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(255,77,141,0.15); }
+/* ================================
+   PROFESSIONAL PRODUCT IMAGE MOTION
+================================ */
+
+.product-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12);
+}
+
+/* إطار دائري خفيف حول الصورة */
+.product-card::before {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 120, 40, 0.22);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  opacity: 0;
+  transition: all 0.5s ease;
+  pointer-events: none;
+}
+
+/* حركة الإطار */
+.product-card:hover::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.15);
+  animation: productRing 2.5s linear infinite;
+}
+
+@keyframes productRing {
+  0% {
+    transform: translate(-50%, -50%) scale(1.05) rotate(0deg);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) scale(1.12) rotate(180deg);
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(1.05) rotate(360deg);
+  }
+}
+
+/* الصورة نفسها */
+.product-card img {
+  transition:
+    transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.4s ease;
+}
+
+/* Zoom + حركة خفيفة */
+.product-card:hover img {
+  transform: scale(1.07) translateY(-3px);
+  filter: brightness(1.04) saturate(1.05);
+}
+
+/* Glow ناعم */
+.product-card:hover {
+  isolation: isolate;
+}
+
+.product-card:hover::after {
+  content: "";
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(255, 140, 50, 0.08);
+  filter: blur(30px);
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: -1;
+}
+/* الهاتف */
+@media (max-width: 768px) {
+  .product-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .product-card:hover img {
+    transform: scale(1.035);
+  }
+
+  .product-card::before {
+    width: 140px;
+    height: 140px;
+  }
+
+  .product-card:hover::before {
+    animation-duration: 4s;
+  }
+}
+
+/* الناس اللي كيطفيّو animations من الجهاز */
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-card img,
+  .product-card::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
