@@ -40,7 +40,8 @@ const COUNTRIES: Country[] = [
 const CATEGORIES = ["الكل", "إلكترونيات", "موضة", "تجميل", "المنزل", "أطفال", "رياضة", "أخرى"]
 
 export default function App() {
-  if (window.location.pathname === "/admin") {
+  if (window.location.pathname === "/admin")  ||
+  window.Location.search.includes('admin')) {
     return <Admin />
   }
 
