@@ -40,8 +40,7 @@ const COUNTRIES: Country[] = [
 const CATEGORIES = ["الكل", "إلكترونيات", "موضة", "تجميل", "المنزل", "أطفال", "رياضة", "أخرى"]
 
 export default function App() {
-  if (window.location.pathname === "/admin")  ||
-  window.Location.search.includes('admin')) {
+  if (window.location.pathname === "/admin" || window.location.search.includes("admin")) {
     return <Admin />
   }
 
@@ -52,7 +51,6 @@ export default function App() {
   const [showCart, setShowCart] = useState(false)
   const [loading, setLoading] = useState(true)
   const [country, setCountry] = useState<Country>(COUNTRIES[0])
-  // ⬇️ جديد: نمرة الواتساب من الأدمن
   const [whatsapp, setWhatsapp] = useState("212600000000")
 
   const [customer, setCustomer] = useState({ name: "", phone: "", city: "", address: "" })
@@ -83,7 +81,6 @@ export default function App() {
     setLoading(false)
   }
 
-  // ⬇️ جديد: كتجيب النمرة اللي كتكتبها في الأدمن
   async function loadWhatsapp() {
     const { data } = await supabase.from("settings").select("whatsapp").eq("id", 1).single()
     if (data?.whatsapp) setWhatsapp(String(data.whatsapp).replace(/[^0-9]/g, ""))
@@ -241,7 +238,6 @@ export default function App() {
         <div><h3>الدفع</h3><p>💵 الدفع عند الاستلام</p><p>🔒 طلب آمن</p></div>
       </footer>
 
-      {/* ===== زر الواتساب - بحال التصويرة ===== */}
       <a
         href={`https://wa.me/${whatsapp}?text=${encodeURIComponent("سلام، بغيت نسول على المنتجات ديال مزايا")}`}
         target="_blank"
