@@ -87,7 +87,6 @@ export default function App() {
     }
   }, [])
 
-  // السلايدشو - كتبدل التصويرة كل 5 ثواني ببطء
   useEffect(() => {
     const timer = setInterval(() => {
       setHeroIndex((prev) => (prev + 1) % HERO_IMAGES.length)
@@ -211,13 +210,39 @@ export default function App() {
       </header>
 
       <section className="hero">
+        <style>{`
+          @media (max-width: 768px) {
+            .hero {
+              flex-direction: column !important;
+              text-align: center !important;
+              padding: 20px 16px !important;
+              gap: 16px !important;
+            }
+            .hero-content {
+              width: 100% !important;
+              text-align: center !important;
+            }
+            .hero-content h1 {
+              font-size: 28px !important;
+              line-height: 1.3 !important;
+            }
+            .hero-visual {
+              max-width: 280px !important;
+              width: 100% !important;
+              margin: 0 auto !important;
+            }
+            .hero-button {
+              width: 100% !important;
+            }
+          }
+        `}</style>
         <div className="hero-content">
           <span className="hero-badge">🚚 توصيل إلى باب منزلك</span>
           <h1>كل ما تحتاجه<br /><strong>في مكان واحد</strong></h1>
           <p>اكتشف منتجات مختارة بعناية وبأفضل الأسعار مع توصيل موثوق.</p>
           <button className="hero-button" onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>تسوق الآن</button>
         </div>
-        <div className="hero-visual" style={{ position: "relative", width: "340px", height: "340px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div className="hero-visual" style={{ position: "relative", width: "100%", maxWidth: "340px", height: "auto", aspectRatio: "1 / 1", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto", flexShrink: 0 }}>
           <style>{`
             @keyframes heroSlow {
               0% { opacity: 0; transform: scale(1.08) translateX(8px); }
@@ -228,24 +253,25 @@ export default function App() {
               50% { transform: translateY(-10px); }
             }
           `}</style>
-          <div style={{ animation: "heroFloatSlow 6s ease-in-out infinite" }}>
+          <div style={{ animation: "heroFloatSlow 6s ease-in-out infinite", width: "100%" }}>
             <img
               key={heroIndex}
               src={HERO_IMAGES[heroIndex]}
               alt="منتج"
               style={{
-                width: "300px", height: "300px", objectFit: "cover", borderRadius: "30px",
-                boxShadow: "0 25px 50px rgba(0,0,0,0.25)",
-                animation: "heroSlow 1.2s ease-in-out"
+                width: "100%", height: "auto", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: "24px",
+                boxShadow: "0 20px 40px rgba(0,0,0,0.20)",
+                animation: "heroSlow 1.2s ease-in-out",
+                display: "block"
               }}
             />
           </div>
           <div style={{
-            position: "absolute", bottom: "30px", left: "0px", zIndex: 3,
-            background: "white", color: "#111", padding: "10px 14px", borderRadius: "16px",
-            fontWeight: 700, fontSize: "13px", boxShadow: "0 8px 20px rgba(0,0,0,0.15)"
+            position: "absolute", bottom: "24px", left: "8px", zIndex: 3,
+            background: "white", color: "#111", padding: "8px 12px", borderRadius: "14px",
+            fontWeight: 700, fontSize: "12px", boxShadow: "0 8px 20px rgba(0,0,0,0.15)"
           }}>🚚 توصيل سريع</div>
-          <div style={{ position: "absolute", bottom: "5px", display: "flex", gap: "6px", zIndex: 3 }}>
+          <div style={{ position: "absolute", bottom: "2px", display: "flex", gap: "6px", zIndex: 3 }}>
             {HERO_IMAGES.map((_, i) => (
               <span
                 key={i}
