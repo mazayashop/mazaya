@@ -87,11 +87,11 @@ export default function App() {
     }
   }, [])
 
-  // السلايدشو - كتبدل التصويرة كل 3 ثواني
+  // السلايدشو - كتبدل التصويرة كل 5 ثواني ببطء
   useEffect(() => {
     const timer = setInterval(() => {
       setHeroIndex((prev) => (prev + 1) % HERO_IMAGES.length)
-    }, 3000)
+    }, 5000)
     return () => clearInterval(timer)
   }, [])
 
@@ -219,26 +219,27 @@ export default function App() {
         </div>
         <div className="hero-visual" style={{ position: "relative", width: "340px", height: "340px", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <style>{`
-            @keyframes heroFade {
-              0% { opacity: 0; transform: scale(0.95); }
-              100% { opacity: 1; transform: scale(1); }
+            @keyframes heroSlow {
+              0% { opacity: 0; transform: scale(1.08) translateX(8px); }
+              100% { opacity: 1; transform: scale(1) translateX(0px); }
+            }
+            @keyframes heroFloatSlow {
+              0%, 100% { transform: translateY(0px); }
+              50% { transform: translateY(-10px); }
             }
           `}</style>
-          <img
-            key={heroIndex}
-            src={HERO_IMAGES[heroIndex]}
-            alt="منتج"
-            style={{
-              width: "300px", height: "300px", objectFit: "cover", borderRadius: "30px",
-              boxShadow: "0 25px 50px rgba(0,0,0,0.25)",
-              animation: "heroFade 0.6s ease-in-out"
-            }}
-          />
-          <div style={{
-            position: "absolute", top: "20px", right: "10px", zIndex: 3,
-            background: "#ff3b30", color: "white", padding: "8px 14px", borderRadius: "999px",
-            fontWeight: 800, fontSize: "14px", boxShadow: "0 8px 20px rgba(255,59,48,0.4)"
-          }}>🔥 -30% اليوم</div>
+          <div style={{ animation: "heroFloatSlow 6s ease-in-out infinite" }}>
+            <img
+              key={heroIndex}
+              src={HERO_IMAGES[heroIndex]}
+              alt="منتج"
+              style={{
+                width: "300px", height: "300px", objectFit: "cover", borderRadius: "30px",
+                boxShadow: "0 25px 50px rgba(0,0,0,0.25)",
+                animation: "heroSlow 1.2s ease-in-out"
+              }}
+            />
+          </div>
           <div style={{
             position: "absolute", bottom: "30px", left: "0px", zIndex: 3,
             background: "white", color: "#111", padding: "10px 14px", borderRadius: "16px",
@@ -251,7 +252,7 @@ export default function App() {
                 onClick={() => setHeroIndex(i)}
                 style={{
                   width: heroIndex === i ? "22px" : "8px", height: "8px", borderRadius: "999px",
-                  background: heroIndex === i ? "#111" : "#ddd", cursor: "pointer", transition: "all 0.3s"
+                  background: heroIndex === i ? "#111" : "#ddd", cursor: "pointer", transition: "all 0.5s"
                 }}
               />
             ))}
