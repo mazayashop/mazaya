@@ -8,6 +8,7 @@ type Product = {
 }
 type Order = { id: string; order_number: string; customer_name: string; phone: string; city: string; address: string; country: string; currency: string; total: number; payment_method: string; status: string; created_at: string; items?: any }
 type Category = { id: string; name: string; image_url: string; sort_order: number; is_visible: boolean; show_on_home: boolean }
+type HeroImage = { id: string; image_url: string; sort_order: number; is_visible: boolean }
 
 const COUNTRIES = [
   { code: "SA", label: "السعودية - SAR", currency: "SAR" },
@@ -27,7 +28,8 @@ export default function Admin() {
   const [products, setProducts] = useState<Product[]>([])
   const [orders, setOrders] = useState<Order[]>([])
   const [categories, setCategories] = useState<Category[]>([])
-  const [tab, setTab] = useState<"dashboard" | "products" | "categories" | "orders" | "settings">("categories")
+  const [heroImages, setHeroImages] = useState<HeroImage[]>([])
+  const [tab, setTab] = useState<"dashboard" | "products" | "categories" | "hero" | "orders" | "settings">("categories")
   const [settingsTab, setSettingsTab] = useState<"general" | "shipping" | "banner" | "social" | "pixels" | "reviews">("general")
   const [orderFilter, setOrderFilter] = useState("all")
 
@@ -45,6 +47,9 @@ export default function Admin() {
   const [catOrder, setCatOrder] = useState("1")
   const [catImage, setCatImage] = useState("")
   const [catShow, setCatShow] = useState(true)
+
+  const [heroUrl, setHeroUrl] = useState("")
+  const [heroOrder, setHeroOrder] = useState("1")
 
   const [settings, setSettings] = useState({
     store_name: "مزايا", slogan: "كل اللي تحتاجه في مكان واحد",
@@ -84,11 +89,12 @@ export default function Admin() {
   async function logout() { await supabase.auth.signOut(); setLoggedIn(false) }
 
   async function loadData() {
-    const [p, o, c, s] = await Promise.all([
+    const [p, o, c, s, h] = await Promise.all([
       supabase.from("products").select("*").order("created_at", { ascending: false }),
       supabase.from("orders").select("*").order("created_at", { ascending: false }),
       supabase.from("categories").select("*").order("sort_order", { ascending: true }),
       supabase.from("settings").select("*").eq("id", 1).single(),
+      supabase.from("hero_images").select("*").order("sort_order", { ascending: true }),
     ])
     if (!p.error) setProducts((p.data || []).map((x: any) => ({ ...x, prices: typeof x.prices === "string" ? JSON.parse(x.prices) : x.prices || { SAR: x.price } })))
     if (!o.error) setOrders(o.data || [])
@@ -96,6 +102,7 @@ export default function Admin() {
       setCategories(c.data || [])
       if ((c.data || []).length > 0 && !pCategory) setPCategory(c.data[0].name)
     }
+    if (!h.error) setHeroImages(h.data || [])
     if (s.data) {
       setSettings({
         store_name: s.data.store_name || "مزايا",
@@ -173,6 +180,41 @@ export default function Admin() {
     const url = prompt("لصق رابط الصورة الجديدة:", c.image_url || "")
     if (url === null) return
     await supabase.from("categories").update({ image_url: url }).eq("id", c.id); await loadData()
+  }
+
+  // ===== التحكم فصور البانر =====
+  async function addHeroImage(e: React.FormEvent) {
+    e.preventDefault()
+    if (!heroUrl) { alert("لصق رابط التصويرة"); return }
+    const { error } = await supabase.from("hero_images").insert({ image_url: heroUrl, sort_order: Number(heroOrder), is_visible: true })
+    if (error) { alert(error.message); return }
+    alert("تمت إضافة صورة البانر ✅")
+    setHeroUrl(""); setHeroOrder(String(heroImages.length + 2))
+    await loadData()
+  }
+  async function deleteHeroImage(id: string) {
+    if (!confirm("واش متأكد بغيتي تحذف هاد التصويرة من البانر؟")) return
+    await supabase.from("hero_images").delete().eq("id", id)
+    await loadData()
+  }
+  async function toggleHeroVisible(h: HeroImage) {
+    await supabase.from("hero_images").update({ is_visible: !h.is_visible }).eq("id", h.id)
+    await loadData()
+  }
+  async function moveHero(h: HeroImage, dir: -1 | 1) {
+    const sorted = [...heroImages].sort((a, b) => a.sort_order - b.sort_order)
+    const idx = sorted.findIndex(x => x.id === h.id)
+    const other = sorted[idx + dir]
+    if (!other) return
+    await supabase.from("hero_images").update({ sort_order: other.sort_order }).eq("id", h.id)
+    await supabase.from("hero_images").update({ sort_order: h.sort_order }).eq("id", other.id)
+    await loadData()
+  }
+  async function changeHeroImage(h: HeroImage) {
+    const url = prompt("لصق رابط الصورة الجديدة:", h.image_url || "")
+    if (url === null) return
+    await supabase.from("hero_images").update({ image_url: url }).eq("id", h.id)
+    await loadData()
   }
 
   async function updateOrderStatus(id: string, status: string) {
@@ -256,6 +298,7 @@ export default function Admin() {
           <button onClick={() => setTab("dashboard")} style={tab === "dashboard" ? sideActive : side}>📊 نظرة عامة</button>
           <button onClick={() => setTab("products")} style={tab === "products" ? sideActive : side}>🛍️ المنتجات</button>
           <button onClick={() => setTab("categories")} style={tab === "categories" ? sideActive : side}>📁 التصنيفات</button>
+          <button onClick={() => setTab("hero")} style={tab === "hero" ? sideActive : side}>🖼️ صور البانر ({heroImages.length})</button>
           <button onClick={() => setTab("orders")} style={tab === "orders" ? sideActive : side}>📦 الطلبات {pendingCount > 0 ? `(${pendingCount})` : ""}</button>
           <button onClick={() => setTab("settings")} style={tab === "settings" ? sideActive : side}>⚙️ الإعدادات</button>
         </aside>
@@ -390,6 +433,41 @@ export default function Admin() {
                 })}
               </div>
               {filteredCats.length === 0 && <p style={{ textAlign: "center", color: "#777", marginTop: 20 }}>ما كاين حتى تصنيف.</p>}
+            </>
+          )}
+          {tab === "hero" && (
+            <>
+              <div><h2 style={{ margin: 0 }}>🖼️ صور البانر - الواجهة</h2><p style={muted}>هاد التصاور هما اللي كيتبدلو كل 3 ثواني فالواجهة. زيد، مسح، خفي، وبدل الترتيب.</p></div>
+              <section style={card}>
+                <h3 style={{ marginTop: 0 }}>➕ إضافة صورة جديدة للبانر</h3>
+                <form onSubmit={addHeroImage} style={form}>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 120px", gap: 14 }}>
+                    <div><label style={label}>رابط الصورة</label><input value={heroUrl} onChange={e => setHeroUrl(e.target.value)} required placeholder="لصق رابط الصورة هنا..." style={input} /></div>
+                    <div><label style={label}>الترتيب</label><input type="number" value={heroOrder} onChange={e => setHeroOrder(e.target.value)} style={input} /></div>
+                  </div>
+                  {heroUrl && <img src={heroUrl} alt="" style={{ width: "100%", maxWidth: 300, height: 200, objectFit: "cover", borderRadius: 14, marginTop: 12 }} />}
+                  <button style={btnBlack}>إضافة للبانر</button>
+                </form>
+              </section>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginTop: 16 }}>
+                {heroImages.sort((a, b) => a.sort_order - b.sort_order).map((h, idx) => (
+                  <div key={h.id} style={catCard}>
+                    <div style={{ position: "relative" }}>
+                      <img src={h.image_url} alt="" style={{ width: "100%", height: 200, objectFit: "cover", borderRadius: 12, opacity: h.is_visible ? 1 : 0.4 }} />
+                      <span style={{ position: "absolute", top: 10, right: 10, background: "#111", color: "white", padding: "4px 10px", borderRadius: 999, fontSize: 12, fontWeight: 700 }}>#{idx + 1} - الترتيب {h.sort_order}</span>
+                    </div>
+                    <p style={{ textAlign: "center", color: "#777", fontSize: 13, margin: "10px 0" }}>{h.is_visible ? "✅ ظاهرة فالمتجر" : "🚫 مخفية"}</p>
+                    <div style={{ display: "flex", justifyContent: "center", gap: 8, flexWrap: "wrap", borderTop: "1px solid #eee", paddingTop: 10 }}>
+                      <button onClick={() => changeHeroImage(h)} style={btnSmall}>🖼️ تبديل الصورة</button>
+                      <button onClick={() => toggleHeroVisible(h)} style={btnSmall}>{h.is_visible ? "إخفاء" : "إظهار"}</button>
+                      <button onClick={() => moveHero(h, -1)} style={btnSmall}>↑</button>
+                      <button onClick={() => moveHero(h, 1)} style={btnSmall}>↓</button>
+                      <button onClick={() => deleteHeroImage(h.id)} style={btnSmallRed}>حذف</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {heroImages.length === 0 && <p style={{ textAlign: "center", color: "#777", marginTop: 20 }}>ما كاين حتى صورة فالبانر - زيد وحدة.</p>}
             </>
           )}
           {tab === "orders" && (
