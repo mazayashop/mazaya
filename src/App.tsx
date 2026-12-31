@@ -113,7 +113,6 @@ export default function App() {
     if (error) console.log("categories error", error)
   }
 
-  // تصاور البانر كيجيو من الأدمن - من جدول hero_images
   async function loadHeroImages() {
     const { data, error } = await supabase.from("hero_images").select("*").eq("is_visible", true).order("sort_order", { ascending: true })
     if (!error && data && data.length > 0) {
@@ -223,12 +222,17 @@ export default function App() {
 
       <section className="hero">
         <style>{`
+          .hero-visual {
+            display: block !important;
+            visibility: visible !important;
+          }
           @media (max-width: 768px) {
             .hero {
               flex-direction: column !important;
               text-align: center !important;
               padding: 20px 16px !important;
               gap: 16px !important;
+              display: flex !important;
             }
             .hero-content {
               width: 100% !important;
@@ -239,9 +243,14 @@ export default function App() {
               line-height: 1.3 !important;
             }
             .hero-visual {
-              max-width: 280px !important;
+              max-width: 340px !important;
               width: 100% !important;
+              height: 320px !important;
+              min-height: 320px !important;
               margin: 0 auto !important;
+              display: block !important;
+              visibility: visible !important;
+              overflow: hidden !important;
             }
             .hero-button {
               width: 100% !important;
@@ -254,7 +263,7 @@ export default function App() {
           <p>اكتشف منتجات مختارة بعناية وبأفضل الأسعار مع توصيل موثوق.</p>
           <button className="hero-button" onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>تسوق الآن</button>
         </div>
-        <div className="hero-visual" style={{ position: "relative", width: "100%", maxWidth: "340px", aspectRatio: "1 / 1", margin: "0 auto", flexShrink: 0, overflow: "hidden", borderRadius: "24px", boxShadow: "0 20px 40px rgba(0,0,0,0.20)" }}>
+        <div className="hero-visual" style={{ position: "relative", width: "100%", maxWidth: "340px", height: "340px", minHeight: "340px", margin: "0 auto", flexShrink: 0, overflow: "hidden", borderRadius: "24px", boxShadow: "0 20px 40px rgba(0,0,0,0.20)", background: "#f1f1f1", display: "block", visibility: "visible" }}>
           {heroImages.map((img, i) => (
             <img
               key={img + i}
@@ -266,7 +275,8 @@ export default function App() {
                 width: "100%", height: "100%", objectFit: "cover",
                 opacity: heroIndex === i ? 1 : 0,
                 transition: "opacity 1s ease-in-out",
-                pointerEvents: "none"
+                pointerEvents: "none",
+                display: "block"
               }}
             />
           ))}
