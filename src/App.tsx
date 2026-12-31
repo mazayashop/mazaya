@@ -45,7 +45,7 @@ const COUNTRIES: Country[] = [
   { code: "OM", name: "عُمان", flag: "🇴🇲", currency: "OMR", symbol: "ر.ع", rate: 0.039, delivery: 30 },
 ]
 
-const HERO_IMAGES = [
+const FALLBACK_HERO = [
   "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80",
   "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80",
   "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600&q=80",
@@ -67,6 +67,7 @@ export default function App() {
   const [country, setCountry] = useState<Country>(COUNTRIES[0])
   const [whatsapp, setWhatsapp] = useState("212600000000")
   const [heroIndex, setHeroIndex] = useState(0)
+  const [heroImages, setHeroImages] = useState<string[]>(FALLBACK_HERO)
 
   const [customer, setCustomer] = useState({ name: "", phone: "", city: "", address: "" })
   const [orderSent, setOrderSent] = useState(false)
@@ -75,6 +76,7 @@ export default function App() {
   useEffect(() => {
     loadProducts()
     loadCategories()
+    loadHeroImages()
     loadWhatsapp()
     const savedCountry = localStorage.getItem("mazaya_country")
     if (savedCountry) {
@@ -88,11 +90,12 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    if (heroImages.length === 0) return
     const timer = setInterval(() => {
-      setHeroIndex((prev) => (prev + 1) % HERO_IMAGES.length)
+      setHeroIndex((prev) => (prev + 1) % heroImages.length)
     }, 3000)
     return () => clearInterval(timer)
-  }, [])
+  }, [heroImages.length])
 
   useEffect(() => { localStorage.setItem("mazaya_cart", JSON.stringify(cart)) }, [cart])
   useEffect(() => { localStorage.setItem("mazaya_country", country.code) }, [country])
@@ -108,6 +111,15 @@ export default function App() {
     const { data, error } = await supabase.from("categories").select("*").eq("is_visible", true).order("sort_order", { ascending: true })
     if (!error && data) setCategories(data)
     if (error) console.log("categories error", error)
+  }
+
+  // تصاور البانر كيجيو من الأدمن - من جدول hero_images
+  async function loadHeroImages() {
+    const { data, error } = await supabase.from("hero_images").select("*").eq("is_visible", true).order("sort_order", { ascending: true })
+    if (!error && data && data.length > 0) {
+      setHeroImages(data.map((h: any) => h.image_url))
+      setHeroIndex(0)
+    }
   }
 
   async function loadWhatsapp() {
@@ -243,9 +255,9 @@ export default function App() {
           <button className="hero-button" onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>تسوق الآن</button>
         </div>
         <div className="hero-visual" style={{ position: "relative", width: "100%", maxWidth: "340px", aspectRatio: "1 / 1", margin: "0 auto", flexShrink: 0, overflow: "hidden", borderRadius: "24px", boxShadow: "0 20px 40px rgba(0,0,0,0.20)" }}>
-          {HERO_IMAGES.map((img, i) => (
+          {heroImages.map((img, i) => (
             <img
-              key={i}
+              key={img + i}
               src={img}
               alt="منتج"
               style={{
@@ -264,7 +276,7 @@ export default function App() {
             fontWeight: 700, fontSize: "12px", boxShadow: "0 8px 20px rgba(0,0,0,0.15)"
           }}>🚚 توصيل سريع</div>
           <div style={{ position: "absolute", bottom: "8px", left: "50%", transform: "translateX(-50%)", display: "flex", gap: "6px", zIndex: 3 }}>
-            {HERO_IMAGES.map((_, i) => (
+            {heroImages.map((_, i) => (
               <span
                 key={i}
                 onClick={() => setHeroIndex(i)}
