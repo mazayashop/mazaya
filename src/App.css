@@ -935,10 +935,28 @@ button:disabled {
   .hero {
     margin: 12px;
     padding: 40px 25px;
+    flex-direction: column !important;
+    text-align: center !important;
+    gap: 20px !important;
   }
 
+  .hero-content {
+    width: 100% !important;
+    text-align: center !important;
+    max-width: 100% !important;
+  }
+
+  /* هادي هي البلاصة اللي كانت كتخفي التصاور - دابا حيدنا display:none */
   .hero-visual {
-    display: none;
+    display: block !important;
+    visibility: visible !important;
+    width: 100% !important;
+    max-width: 320px !important;
+    height: 320px !important;
+    min-height: 320px !important;
+    margin: 0 auto !important;
+    flex-shrink: 0 !important;
+    overflow: hidden !important;
   }
 
   .product-grid {
@@ -970,15 +988,22 @@ button:disabled {
   }
 
   .hero {
-    min-height: 380px;
+    min-height: auto;
+    padding: 28px 18px;
   }
 
   .hero h1 {
-    font-size: 40px;
+    font-size: 32px;
   }
 
   .hero p {
     font-size: 14px;
+  }
+
+  .hero-visual {
+    max-width: 300px !important;
+    height: 300px !important;
+    min-height: 300px !important;
   }
 
   .features {
