@@ -19,7 +19,6 @@ const COUNTRIES = [
   { code: "OM", label: "عمان - OMR", currency: "OMR" },
   { code: "JO", label: "الأردن - JOD", currency: "JOD" },
 ]
-const CATEGORIES_LIST = ["إلكترونيات", "إكسسوارات السيارة", "موضة", "تجميل", "المنزل", "أطفال", "رياضة", "أخرى"]
 
 export default function Admin() {
   const [loggedIn, setLoggedIn] = useState(false)
@@ -34,7 +33,7 @@ export default function Admin() {
 
   const [editingId, setEditingId] = useState<string | null>(null)
   const [pName, setPName] = useState(""); const [pSku, setPSku] = useState("")
-  const [pCategory, setPCategory] = useState("إلكترونيات"); const [pStock, setPStock] = useState("0")
+  const [pCategory, setPCategory] = useState(""); const [pStock, setPStock] = useState("0")
   const [pDesc, setPDesc] = useState(""); const [pImage, setPImage] = useState("")
   const [pPrices, setPPrices] = useState<Record<string, string>>({ SAR: "", MAD: "", AED: "", KWD: "", QAR: "", BHD: "", OMR: "", JOD: "" })
   const [pIsNew, setPIsNew] = useState(true); const [pIsVisible, setPIsVisible] = useState(true)
@@ -84,7 +83,6 @@ export default function Admin() {
   }
   async function logout() { await supabase.auth.signOut(); setLoggedIn(false) }
 
-  // ===== هادي هي اللي تصايبات - كتجيب النمرة من Supabase =====
   async function loadData() {
     const [p, o, c, s] = await Promise.all([
       supabase.from("products").select("*").order("created_at", { ascending: false }),
@@ -94,7 +92,10 @@ export default function Admin() {
     ])
     if (!p.error) setProducts((p.data || []).map((x: any) => ({ ...x, prices: typeof x.prices === "string" ? JSON.parse(x.prices) : x.prices || { SAR: x.price } })))
     if (!o.error) setOrders(o.data || [])
-    if (!c.error) setCategories(c.data || [])
+    if (!c.error) {
+      setCategories(c.data || [])
+      if ((c.data || []).length > 0 && !pCategory) setPCategory(c.data[0].name)
+    }
     if (s.data) {
       setSettings({
         store_name: s.data.store_name || "مزايا",
@@ -121,7 +122,7 @@ export default function Admin() {
   }
 
   function resetProductForm() {
-    setEditingId(null); setPName(""); setPSku(""); setPCategory("إلكترونيات"); setPStock("0"); setPDesc(""); setPImage("")
+    setEditingId(null); setPName(""); setPSku(""); setPCategory(categories[0]?.name || ""); setPStock("0"); setPDesc(""); setPImage("")
     setPPrices({ SAR: "", MAD: "", AED: "", KWD: "", QAR: "", BHD: "", OMR: "", JOD: "" }); setPIsNew(true); setPIsVisible(true)
   }
   function editProduct(p: Product) {
@@ -131,6 +132,7 @@ export default function Admin() {
   }
   async function saveProduct(e: React.FormEvent) {
     e.preventDefault()
+    if (!pCategory) { alert("ختار التصنيف أولا - ولا زيد تصنيف جديد من قسم التصنيفات"); return }
     const prices: Record<string, number> = {}
     Object.entries(pPrices).forEach(([k, v]) => { if (v !== "") prices[k] = Number(v) })
     const payload = { name: pName, sku: pSku, category: pCategory, stock: Number(pStock), description: pDesc, image_url: pImage, prices, price: prices["SAR"] || 0, currency: "SAR", is_new: pIsNew, is_visible: pIsVisible }
@@ -210,7 +212,6 @@ export default function Admin() {
     return { background: "#fee2e2", color: "#991b1b", padding: "5px 12px", borderRadius: 999, fontSize: 13, fontWeight: 700 }
   }
 
-  // ===== حفظ الإعدادات - ما كيمسحش النمرة =====
   async function saveSettings() {
     const cleanWhatsapp = settings.whatsapp.replace(/[^0-9]/g, "")
     const toSave = { ...settings, whatsapp: cleanWhatsapp }
@@ -222,7 +223,6 @@ export default function Admin() {
   const totalSales = orders.reduce((s, o) => s + Number(o.total || 0), 0)
   const lowStock = products.filter(p => p.stock < 5).length
   const visibleCats = categories.filter(c => c.is_visible).length
-  // const homeCats = categories.filter(c => c.show_on_home).slice(0, Number(homeLimit) || 6).length
   const filteredCats = categories.filter(c => c.name.includes(catSearch)).sort((a, b) => a.sort_order - b.sort_order)
   const filteredOrders = orders.filter(o => orderFilter === "all" ? true : o.status === orderFilter)
   const pendingCount = orders.filter(o => o.status === "pending").length
@@ -289,7 +289,10 @@ export default function Admin() {
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                     <div><label style={label}>اسم المنتج</label><input value={pName} onChange={e => setPName(e.target.value)} required style={input} /></div>
                     <div><label style={label}>رمز SKU</label><input value={pSku} onChange={e => setPSku(e.target.value)} style={input} /></div>
-                    <div><label style={label}>التصنيف</label><select value={pCategory} onChange={e => setPCategory(e.target.value)} style={select}>{CATEGORIES_LIST.map(c => <option key={c}>{c}</option>)}</select></div>
+                    <div><label style={label}>التصنيف - من التصنيفات اللي زدتيها فالأدمن</label><select value={pCategory} onChange={e => setPCategory(e.target.value)} style={select}>
+                      {categories.length === 0 && <option value="">ما كاين حتى تصنيف - زيد واحد أولا</option>}
+                      {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+                    </select></div>
                     <div><label style={label}>المخزون</label><input type="number" value={pStock} onChange={e => setPStock(e.target.value)} required style={input} /></div>
                   </div>
                   <label style={label}>الوصف</label><textarea value={pDesc} onChange={e => setPDesc(e.target.value)} style={{ ...input, minHeight: 90 }} />
@@ -329,7 +332,7 @@ export default function Admin() {
           {tab === "categories" && (
             <>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div><h2 style={{ margin: 0 }}>إدارة «مساحات تهونك»</h2><p style={muted}>عدّل أسماء التصنيفات وصورها وترتيبها أو أضفها من واجهة المتجر</p></div>
+                <div><h2 style={{ margin: 0 }}>📁 إدارة التصنيفات</h2><p style={muted}>عدّل أسماء التصنيفات وصورها وترتيبها - كيبانو أوتوماتيك فالمتجر دوائر</p></div>
                 <button onClick={() => { resetCatForm(); window.scrollTo({ top: 0, behavior: "smooth" }) }} style={btnBlackSmall}>تصنيف جديد</button>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14, marginTop: 16 }}>
@@ -354,6 +357,7 @@ export default function Admin() {
                     <div><label style={label}>ترتيب الظهور</label><input type="number" value={catOrder} onChange={e => setCatOrder(e.target.value)} style={input} /></div>
                     <div><label style={label}>رابط صورة التصنيف</label><input value={catImage} onChange={e => setCatImage(e.target.value)} placeholder="رابط صورة التصنيف" style={input} /></div>
                   </div>
+                  {catImage && <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12 }}><img src={catImage} alt="" style={{ width: 84, height: 84, borderRadius: "50%", objectFit: "cover", border: "3px solid #111" }} /><span style={muted}>هادي هي الدائرة اللي غادي تبان فالمتجر 👆</span></div>}
                   <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12, cursor: "pointer" }}>
                     <input type="checkbox" checked={catShow} onChange={e => setCatShow(e.target.checked)} /> إظهار في واجهة المتجر
                   </label>
