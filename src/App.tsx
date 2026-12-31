@@ -37,7 +37,16 @@ const COUNTRIES: Country[] = [
   { code: "OM", name: "عُمان", flag: "🇴🇲", currency: "OMR", symbol: "ر.ع", rate: 0.039, delivery: 30 },
 ]
 
-const CATEGORIES = ["الكل", "إلكترونيات", "موضة", "تجميل", "المنزل", "أطفال", "رياضة", "أخرى"]
+const CATEGORIES = [
+  { name: "الكل", image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=300&q=80" },
+  { name: "إلكترونيات", image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=300&q=80" },
+  { name: "موضة", image: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=300&q=80" },
+  { name: "تجميل", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=300&q=80" },
+  { name: "المنزل", image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&q=80" },
+  { name: "أطفال", image: "https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=300&q=80" },
+  { name: "رياضة", image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=300&q=80" },
+  { name: "أخرى", image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=300&q=80" },
+]
 
 export default function App() {
   if (window.location.pathname === "/admin" || window.location.search.includes("admin")) {
@@ -194,10 +203,28 @@ export default function App() {
 
       <section className="categories">
         <div className="section-title"><span>اكتشف</span><h2>التصنيفات</h2></div>
-        <div className="category-list">
-          {CATEGORIES.map((item) => (
-            <button key={item} className={category === item ? "category active" : "category"} onClick={() => setCategory(item)}>{item}</button>
-          ))}
+        <div className="category-list" style={{ display: "flex", gap: "16px", overflowX: "auto", paddingBottom: "8px", justifyContent: "flex-start" }}>
+          {CATEGORIES.map((item) => {
+            const isActive = category === item.name
+            return (
+              <button
+                key={item.name}
+                onClick={() => setCategory(item.name)}
+                style={{ background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", flexShrink: 0, padding: "4px" }}
+              >
+                <span style={{
+                  width: "84px", height: "84px", borderRadius: "50%", overflow: "hidden", display: "block",
+                  border: isActive ? "3px solid #111" : "3px solid #e5e5e5",
+                  boxShadow: isActive ? "0 6px 16px rgba(0,0,0,0.18)" : "0 2px 8px rgba(0,0,0,0.06)",
+                  transform: isActive ? "scale(1.05)" : "scale(1)",
+                  transition: "all 0.2s"
+                }}>
+                  <img src={item.image} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                </span>
+                <span style={{ fontSize: "14px", fontWeight: isActive ? 800 : 500, color: isActive ? "#111" : "#666" }}>{item.name}</span>
+              </button>
+            )
+          })}
         </div>
       </section>
 
