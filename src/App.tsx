@@ -27,6 +27,14 @@ type Country = {
   delivery: number
 }
 
+type Category = {
+  id: string
+  name: string
+  image_url: string
+  sort_order: number
+  is_visible: boolean
+}
+
 const COUNTRIES: Country[] = [
   { code: "MA", name: "المغرب", flag: "🇲🇦", currency: "MAD", symbol: "د.م", rate: 1, delivery: 25 },
   { code: "SA", name: "السعودية", flag: "🇸🇦", currency: "SAR", symbol: "ر.س", rate: 0.38, delivery: 25 },
@@ -37,23 +45,13 @@ const COUNTRIES: Country[] = [
   { code: "OM", name: "عُمان", flag: "🇴🇲", currency: "OMR", symbol: "ر.ع", rate: 0.039, delivery: 30 },
 ]
 
-const CATEGORIES = [
-  { name: "الكل", image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=300&q=80" },
-  { name: "إلكترونيات", image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=300&q=80" },
-  { name: "موضة", image: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=300&q=80" },
-  { name: "تجميل", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=300&q=80" },
-  { name: "المنزل", image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&q=80" },
-  { name: "أطفال", image: "https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=300&q=80" },
-  { name: "رياضة", image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=300&q=80" },
-  { name: "أخرى", image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=300&q=80" },
-]
-
 export default function App() {
   if (window.location.pathname === "/admin" || window.location.search.includes("admin")) {
     return <Admin />
   }
 
   const [products, setProducts] = useState<Product[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
   const [cart, setCart] = useState<CartItem[]>([])
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState("الكل")
@@ -68,6 +66,7 @@ export default function App() {
 
   useEffect(() => {
     loadProducts()
+    loadCategories()
     loadWhatsapp()
     const savedCountry = localStorage.getItem("mazaya_country")
     if (savedCountry) {
@@ -88,6 +87,13 @@ export default function App() {
     const { data, error } = await supabase.from("products").select("*").order("created_at", { ascending: false })
     if (!error && data) setProducts(data)
     setLoading(false)
+  }
+
+  // التصنيفات كيجيو من الأدمن - من جدول categories
+  async function loadCategories() {
+    const { data, error } = await supabase.from("categories").select("*").eq("is_visible", true).order("sort_order", { ascending: true })
+    if (!error && data) setCategories(data)
+    if (error) console.log("categories error", error)
   }
 
   async function loadWhatsapp() {
@@ -132,6 +138,12 @@ export default function App() {
       return matchesSearch && matchesCategory
     })
   }, [products, search, category])
+
+  // دائرة "الكل" + التصنيفات اللي جايين من الأدمن
+  const displayCategories = [
+    { name: "الكل", image_url: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=300&q=80" },
+    ...categories.map(c => ({ name: c.name, image_url: c.image_url || "https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=300&q=80" }))
+  ]
 
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0)
   const subtotal = cart.reduce((total, item) => total + getPrice(item.price) * item.quantity, 0)
@@ -204,7 +216,7 @@ export default function App() {
       <section className="categories">
         <div className="section-title"><span>اكتشف</span><h2>التصنيفات</h2></div>
         <div className="category-list" style={{ display: "flex", gap: "16px", overflowX: "auto", paddingBottom: "8px", justifyContent: "flex-start" }}>
-          {CATEGORIES.map((item) => {
+          {displayCategories.map((item) => {
             const isActive = category === item.name
             return (
               <button
@@ -219,7 +231,7 @@ export default function App() {
                   transform: isActive ? "scale(1.05)" : "scale(1)",
                   transition: "all 0.2s"
                 }}>
-                  <img src={item.image} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  <img src={item.image_url} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 </span>
                 <span style={{ fontSize: "14px", fontWeight: isActive ? 800 : 500, color: isActive ? "#111" : "#666" }}>{item.name}</span>
               </button>
