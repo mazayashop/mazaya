@@ -203,7 +203,44 @@ export default function App() {
           <p>اكتشف منتجات مختارة بعناية وبأفضل الأسعار مع توصيل موثوق.</p>
           <button className="hero-button" onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>تسوق الآن</button>
         </div>
-        <div className="hero-visual"><div className="hero-circle">🛍️</div></div>
+        <div className="hero-visual" style={{ position: "relative", width: "340px", height: "340px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+  <style>{`
+    @keyframes floatProduct {
+      0%, 100% { transform: translateY(0px) rotate(-2deg) scale(1); }
+      50% { transform: translateY(-18px) rotate(2deg) scale(1.03); }
+    }
+    @keyframes floatBadge1 {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes floatBadge2 {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(10px) rotate(4deg); }
+    }
+  `}</style>
+  <img
+    src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80"
+    alt="منتج"
+    style={{
+      width: "300px", height: "300px", objectFit: "cover", borderRadius: "30px",
+      boxShadow: "0 25px 50px rgba(0,0,0,0.25)",
+      animation: "floatProduct 3s ease-in-out infinite",
+      position: "relative", zIndex: 2
+    }}
+  />
+  <div style={{
+    position: "absolute", top: "20px", right: "10px", zIndex: 3,
+    background: "#ff3b30", color: "white", padding: "8px 14px", borderRadius: "999px",
+    fontWeight: 800, fontSize: "14px", boxShadow: "0 8px 20px rgba(255,59,48,0.4)",
+    animation: "floatBadge1 2.5s ease-in-out infinite"
+  }}>🔥 -30% اليوم</div>
+  <div style={{
+    position: "absolute", bottom: "30px", left: "0px", zIndex: 3,
+    background: "white", color: "#111", padding: "10px 14px", borderRadius: "16px",
+    fontWeight: 700, fontSize: "13px", boxShadow: "0 8px 20px rgba(0,0,0,0.15)",
+    animation: "floatBadge2 3s ease-in-out infinite"
+  }}>🚚 توصيل سريع</div>
+</div>
       </section>
 
       <section className="features">
