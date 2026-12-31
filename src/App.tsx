@@ -242,43 +242,35 @@ export default function App() {
           <p>اكتشف منتجات مختارة بعناية وبأفضل الأسعار مع توصيل موثوق.</p>
           <button className="hero-button" onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>تسوق الآن</button>
         </div>
-        <div className="hero-visual" style={{ position: "relative", width: "100%", maxWidth: "340px", height: "auto", aspectRatio: "1 / 1", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto", flexShrink: 0 }}>
-          <style>{`
-            @keyframes heroSlow {
-              0% { opacity: 0; transform: scale(1.08) translateX(8px); }
-              100% { opacity: 1; transform: scale(1) translateX(0px); }
-            }
-            @keyframes heroFloatSlow {
-              0%, 100% { transform: translateY(0px); }
-              50% { transform: translateY(-10px); }
-            }
-          `}</style>
-          <div style={{ animation: "heroFloatSlow 6s ease-in-out infinite", width: "100%" }}>
+        <div className="hero-visual" style={{ position: "relative", width: "100%", maxWidth: "340px", aspectRatio: "1 / 1", margin: "0 auto", flexShrink: 0, overflow: "hidden", borderRadius: "24px", boxShadow: "0 20px 40px rgba(0,0,0,0.20)" }}>
+          {HERO_IMAGES.map((img, i) => (
             <img
-              key={heroIndex}
-              src={HERO_IMAGES[heroIndex]}
+              key={i}
+              src={img}
               alt="منتج"
               style={{
-                width: "100%", height: "auto", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: "24px",
-                boxShadow: "0 20px 40px rgba(0,0,0,0.20)",
-                animation: "heroSlow 1.2s ease-in-out",
-                display: "block"
+                position: "absolute",
+                inset: 0,
+                width: "100%", height: "100%", objectFit: "cover",
+                opacity: heroIndex === i ? 1 : 0,
+                transition: "opacity 1s ease-in-out",
+                pointerEvents: "none"
               }}
             />
-          </div>
+          ))}
           <div style={{
             position: "absolute", bottom: "24px", left: "8px", zIndex: 3,
             background: "white", color: "#111", padding: "8px 12px", borderRadius: "14px",
             fontWeight: 700, fontSize: "12px", boxShadow: "0 8px 20px rgba(0,0,0,0.15)"
           }}>🚚 توصيل سريع</div>
-          <div style={{ position: "absolute", bottom: "2px", display: "flex", gap: "6px", zIndex: 3 }}>
+          <div style={{ position: "absolute", bottom: "8px", left: "50%", transform: "translateX(-50%)", display: "flex", gap: "6px", zIndex: 3 }}>
             {HERO_IMAGES.map((_, i) => (
               <span
                 key={i}
                 onClick={() => setHeroIndex(i)}
                 style={{
                   width: heroIndex === i ? "22px" : "8px", height: "8px", borderRadius: "999px",
-                  background: heroIndex === i ? "#111" : "#ddd", cursor: "pointer", transition: "all 0.5s"
+                  background: heroIndex === i ? "white" : "rgba(255,255,255,0.6)", cursor: "pointer", transition: "all 0.5s"
                 }}
               />
             ))}
